@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management</title>
+</head>
+<body>
+    
+<h1>User List</h1>
+<ul id="user-list"> </ul>
+<h2>Add new User</h2>
+<form id="add-user-form">
+    <input type="text" id="name" placeholder="Name" required>
+    <input type="email" id="email" placeholder="Email" required>
+    <button type="submit">Add User</button>
+</form>
+
+<script>
+    function fetchUsers() {
+        fetch('http://localhost:3000/customers')
+            .then(res => res.json())
+            .then(customers => {
+                const userList = document.getElementById('user-list');
+                userList.innerHTML = '';
+                customers.forEach(customer => {
+                    const li = document.createElement('li');
+                    li.textContent = `${customer.id} - ${customer.name} -${customer.email})`;
+                    userList.appendChild(li);
+                });
+            });
+                    // .catch(err => console.error('Error fetching user:', err));
+
+    }
+    document.getElementById('add-user-form').addEventListener('submit', function(event) {
+        event.preventDefault();
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+
+        fetch('http://localhost:3000/customers', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ name, email })
+        })
+        .then(res => res.json())
+        .then(() => {
+            fetchUsers(); 
+            this.reset();
+            // document.getElementById('add-user-form').reset();
+        })
+        .catch(error => console.error('Error adding user:', error));
+
+    });
+    fetchUsers();
+</script>
+
+    
+</body>
+</html>
